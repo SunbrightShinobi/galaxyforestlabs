@@ -1,0 +1,32 @@
+###############################################################################
+# Creation Date: 2020-05-02
+# Author: binarylandscapes, <josh.johnson@binarylandscapes.com>
+# Description: YAML data structure for Hyrule NEtworks
+###############################################################################
+
+networks:
+- &hyrule_vlan_epg
+  name: hyrule
+  vlan_id: 10
+  octet01: 10
+  octet02: 1
+  octet03: 10
+  network_id: 0
+  broadcast: 255
+  subnet_mask:
+     octet01: 255
+     octet02: 255
+     octet03: 255
+     octet04: 0
+     cidr: 20
+  router: 1
+  dns:
+    <<: *dns_servers
+  ntp:
+    <<: *ntp_servers
+  snmp:
+    <<: *snmp_servers
+  syslog:
+    <<: *syslog_servers
+  snare:
+    <<: *snare_servers

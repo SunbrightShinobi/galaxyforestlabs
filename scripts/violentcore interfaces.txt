@@ -1,0 +1,9 @@
+violentcore interfaces
+    builtin-eth-bottom, eno1
+    builtin-eth-top, enp117s0
+    intel 10gbe-rj45-bottom, enp1s0f1
+    intel 10gbe-rj45-top, eth0
+    intel 1gbe-rj45-1-bottom, enp5s0f1
+    intel 1gbe-rj45-2, enp5s0f0
+    intel 1gbe-rj45-3, enp4s0f1
+    intel 1gbe-rj45-4-top, enp4s0f0

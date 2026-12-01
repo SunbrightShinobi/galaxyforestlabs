@@ -1,0 +1,305 @@
+docker network create \
+--driver macvlan \
+--subnet 10.0.10.0/24 \
+--gateway 10.0.10.1 \
+-o parent=bond0 \
+galaxyforestlabs
+
+docker pull linuxserver/calibre-web:latest
+docker pull wiserain/flexget:latest
+docker pull haugene/transmission-openvpn:latest
+docker pull plexinc/pms-docker:latest
+docker pull openspeedtest/latest:latest
+
+docker container stop calibre-web rssdownloader rssdownloader-flexget plex-server openspeedtest
+docker container rm calibre-web rssdownloader rssdownloader-flexget plex-server openspeedtest
+
+#made dockerfile
+    docker run --name plex-server --detach \
+    --network galaxyforestlabs \
+    --ip 10.0.10.23 \
+    -e TZ=America/New_York \
+    -e ADVERTISE_IP="http://10.0.10.23:32400/" \
+    -h plex \
+    -e PLEX_CLAIM="claim-qifGgmBGFUuNm9YDN5x4" \
+    -e PLEX_UID=972 \
+    -e PLEX_GID=972 \
+    -e CHANGE_CONFIG_DIR_OWNERSHIP=false \
+    -v /mnt/dataPool0/plexdata/:"/config/Library/Application Support/Plex Media Server" \
+    -v /mnt/mediaPool0/media/:/media \
+    --log-driver json-file \
+    --log-opt max-size=10m \
+    --restart unless-stopped \
+    plexinc/pms-docker
+
+#made dockerfile
+    docker run --name calibre-web --detach \
+    --network galaxyforestlabs \
+    --ip 10.0.10.24 \
+    -v /mnt/dataPool0/dockerData/calibre-web/:/config \
+    -v /mnt/dataPool0/books/:/books \
+    -e USE_CONFIG_DIR=true \
+    -e PUID=972 \
+    -e PGID=1005 \
+    -e TZ=America/New_York \
+    --log-driver json-file \
+    --log-opt max-size=10m \
+    --restart unless-stopped \
+    linuxserver/calibre-web:latest
+
+#made dockerfile
+    docker run --name rssdownloader --detach \
+    --network galaxyforestlabs \
+    --ip 10.0.10.25 \
+    --cap-add=NET_ADMIN \
+    -v /mnt/dataPool0/dockerData/rssDownloader/:/data \
+    -v /mnt/mediaPool0/media/:/media \
+    -v /etc/localtime:/etc/localtime:ro \
+    -e CREATE_TUN_DEVICE=true \
+    -e OPENVPN_PROVIDER=TORGUARD \
+    -e OPENVPN_CONFIG=USA-DALLAS \
+    -e OPENVPN_USERNAME=binarylandscapes \
+    -e OPENVPN_PASSWORD='pTcF*bjo#oGb52' \
+    -e OPENVPN_OPTS='--mute-replay-warnings' \
+    -e WEBPROXY_ENABLED=false \
+    -e LOCAL_NETWORK=10.0.0.0/16 \
+    -e ENABLE_UFW=true \
+    -e UFW_ALLOW_GW_NET=true \
+    -e DROP_DEFAULT_ROUTE=true \
+    -e PUID=921 \
+    -e PGID=1005 \
+    --log-driver json-file \
+    --log-opt max-size=10m \
+    --restart unless-stopped \
+    haugene/transmission-openvpn:latest
+
+#made dockerfile
+    docker run --name rssdownloader-flexget --detach \
+    --network galaxyforestlabs \
+    --ip 10.0.10.26 \
+    -v /mnt/dataPool0/dockerData/rssDownloader-flexget/data:/data \
+    -v /mnt/dataPool0/dockerData/rssDownloader-flexget/config:/config \
+    -v /mnt/mediaPool0/media/:/media \
+    -e FG_WEBUI_PASSWD='flexgetAdmin2021!' \
+    -e FG_LOG_LEVEL=info \
+    -e PUID=921 \
+    -e PGID=921 \
+    -e TZ=America/New_York \
+    --log-driver json-file \
+    --log-opt max-size=10m \
+    --restart unless-stopped \
+    wiserain/flexget:latest
+
+#made dockerfile
+    docker run --name openspeedtest --detach \
+    --network galaxyforestlabs \
+    --ip 10.0.10.28 \
+    --restart=unless-stopped \
+    openspeedtest/latest:latest
+
+docker pull gitlab/gitlab-ce:16.10.1-ce.0
+docker pull releases-docker.jfrog.io/jfrog/artifactory-oss:latest
+docker pull docker.io/sebp/elk:latest
+docker pull docker.io/yuzutech/kroki:latest
+docker pull docker.io/yuzutech/kroki-mermaid:latest
+docker pull docker.io/yuzutech/kroki-bpmn:latest
+docker pull docker.io/yuzutech/kroki-excalidraw:latest
+docker pull docker.io/yuzutech/kroki-diagramsnet:latest
+docker pull docker.io/openspeedtest/latest:latest
+docker pull docker.io/napalmzrpi/speedtest:latest
+
+docker container stop gitlab kroki kroki-blockdiag kroki-mermaid kroki-bpmn kroki-excalidraw kroki-diagramsnet artifactory elk openspeedtest
+docker container rm gitlab kroki kroki-blockdiag kroki-mermaid kroki-bpmn kroki-excalidraw kroki-diagramsnet artifactory elk openspeedtest
+
+#made dockerfile
+    docker run --name gitlab --detach \
+    --hostname gitlab.galaxyforestlabs.xyz \
+    --network galaxyforestlabs \
+    --ip 10.0.10.21 \
+    --volume /mnt/dataPool0/gitlabData/data/:/var/opt/gitlab \
+    --volume /mnt/dataPool0/gitlabData/logs/:/var/log/gitlab \
+    --volume /mnt/dataPool0/gitlabData/config/:/etc/gitlab \
+    --log-opt max-size=10m \
+    --log-opt max-file=5 \
+    --shm-size 256m \
+    --restart unless-stopped \
+    gitlab/gitlab-ce:16.10.1-ce.0
+
+docker run --name kroki --detach \
+--publish 8001:8000 \
+--log-opt max-size=10m \
+--log-opt max-file=5 \
+--restart unless-stopped \
+docker.io/yuzutech/kroki:latest
+
+docker run --name kroki-mermaid --detach \
+--log-opt max-size=10m \
+--log-opt max-file=5 \
+--restart unless-stopped \
+docker.io/yuzutech/kroki-mermaid:latest
+
+docker run --name kroki-bpmn --detach \
+--log-opt max-size=10m \
+--log-opt max-file=5 \
+--restart unless-stopped \
+docker.io/yuzutech/kroki-bpmn:latest
+
+docker run --name kroki-excalidraw --detach \
+--log-opt max-size=10m \
+--log-opt max-file=5 \
+--restart unless-stopped \
+docker.io/yuzutech/kroki-excalidraw:latest
+
+docker run --name kroki-diagramsnet --detach \
+--log-opt max-size=10m \
+--log-opt max-file=5 \
+--restart unless-stopped \
+docker.io/yuzutech/kroki-diagramsnet:latest
+
+#made dockerfile
+    docker run --name artifactory --detach \
+    --network galaxyforestlabs \
+    --ip 10.0.10.22 \
+    --volume /mnt/dataPool0/artifactoryData/:/var/opt/jfrog/artifactory \
+    --log-opt max-size=10m \
+    --log-opt max-file=5 \
+    --restart unless-stopped \
+    releases-docker.jfrog.io/jfrog/artifactory-oss:latest
+
+*Requires sysctl vm.max_map_count=262144 
+
+#made dockerfile
+    docker run --name elk --detach \
+    --network galaxyforestlabs \
+    --ip 10.0.10.27 \
+    -v /mnt/dataPool0/dockerData/elk:/var/lib/elasticsearch \
+    --log-opt max-size=10m \
+    --log-opt max-file=5 \
+    --restart unless-stopped \
+    docker.io/sebp/elk:latest
+
+#########New Version
+cd /mnt/dataPool0/dockerData/tak/
+mkdir /mnt/dataPool0/dockerData/tak/atak
+mkdir /mnt/dataPool0/dockerData/tak/atak/certs
+mkdir /mnt/dataPool0/dockerData/tak/tak-server
+mkdir /mnt/dataPool0/dockerData/tak/tak-server/certs
+sudo chown <user> -R /mnt/dataPool0/dockerData/tak/
+sudo chgrp <user> -R /mnt/dataPool0/dockerData/tak/
+copy tak.gov docker install zip file to /mnt/dataPool0/dockerData/tak/
+
+unzip takserver-docker-*.zip
+cd takserver-docker-<release>
+
+Add/change password in /takserver-docker-<release>/tak/CoreConfig.example.xml and save file
+    Line 72: <connection url="jdbc:postgresql://tak-database:5432/cot" username="martiuser" password="atakATAK123456!" />
+    Line 105: keystore="JKS" keystoreFile="/opt/tak/certs/files/takserver.jks" keystorePass="atakATAK123456!" 
+    Line 106: truststore="JKS" truststoreFile="/opt/tak/certs/files/truststore-root.jks" truststorePass="atakATAK123456!">
+
+docker build \
+--tag takserver-db:"$(cat tak/version.txt)" \
+--file ./docker/Dockerfile.takserver-db \
+--network galaxyforestlabs \
+.
+
+docker build \
+--tag takserver:"$(cat tak/version.txt)" \
+--file ./docker/Dockerfile.takserver \
+--network galaxyforestlabs \
+.
+
+docker network create \
+takserver-"$(cat tak/version.txt)"
+
+#######Deploy
+docker run --name takserver-db-"$(cat tak/version.txt)" --detach \
+--network takserver-"$(cat tak/version.txt)" --network-alias tak-database \
+--publish 5432:5432 \
+--volume /mnt/dataPool0/dockerData/tak/tak-db:/var/lib/postgresql/data:z \
+--volume /mnt/dataPool0/dockerData/tak/$(pwd)/tak:/opt/tak:z \
+--log-opt max-size=10m \
+--log-opt max-file=5 \
+--restart=unless-stopped \
+--interactive \
+takserver-db:"$(cat tak/version.txt)"
+
+docker run --name takserver-db-"$(cat tak/version.txt)" --detach \
+--network galaxyforestlabs \
+--ip 10.0.10.29 \
+--volume /mnt/dataPool0/dockerData/tak/tak-db:/var/lib/postgresql/data:z \
+--volume /mnt/dataPool0/dockerData/tak/takserver-docker-"$(cat tak/version.txt)"/tak:/opt/tak:z \
+--log-opt max-size=10m \
+--log-opt max-file=5 \
+--restart=unless-stopped \
+takserver-db:"$(cat tak/version.txt)"
+
+docker run --name takserver-"$(cat tak/version.txt)" --detach \
+--network takserver-"$(cat tak/version.txt)" \
+--volume /mnt/dataPool0/dockerData/tak/takserver-docker-"$(cat tak/version.txt)"/tak:/opt/tak:z \
+--publish 8080:8080 \
+--publish 8089:8089 \
+--publish 8443:8443 \
+--publish 8444:8444 \
+--publish 8446:8446 \
+--publish 8087:8087/tcp \
+--publish 8087:8087/udp \
+--publish 8088:8088 \
+--publish 9000:9000 \
+--publish 9001:9001 \
+--log-opt max-size=10m \
+--log-opt max-file=5 \
+--restart=unless-stopped \
+takserver:"$(cat tak/version.txt)"
+
+docker run --name takserver-"$(cat tak/version.txt)" --detach \
+--network galaxyforestlabs \
+--ip 10.0.10.20 \
+--volume /mnt/dataPool0/dockerData/tak/takserver-docker-"$(cat tak/version.txt)"/tak:/opt/tak:z \
+--interactive \
+--tty \
+--log-opt max-size=10m \
+--log-opt max-file=5 \
+--restart=unless-stopped \
+takserver:"$(cat tak/version.txt)"
+
+docker exec -it takserver-"$(cat tak/version.txt)" bash -c "cd /opt/tak/certs && ./makeRootCa.sh"
+"GALAXYFORESTLABS-TAK"
+
+docker exec -it takserver-"$(cat tak/version.txt)" bash -c "cd /opt/tak/certs && ./makeCert.sh server takserver"
+
+docker exec -it takserver-"$(cat tak/version.txt)" bash -c "cd /opt/tak/certs && ./makeCert.sh client joshjohnson"
+docker exec -it takserver-"$(cat tak/version.txt)" bash -c "cd /opt/tak/certs && ./makeCert.sh client aarongarner"
+docker exec -it takserver-"$(cat tak/version.txt)" bash -c "cd /opt/tak/certs && ./makeCert.sh client michealjohnson"
+
+docker container restart takserver-"$(cat tak/version.txt)"
+
+tail -f tak/logs/takserver-messaging.log
+#Looking for
+tail -f tak/logs/takserver-api.log
+
+#Create admin login creds for unsecured access on 8080 (http)
+docker exec takserver-"$(cat tak/version.txt)" \
+bash -c "cd /opt/tak/ && java -jar /opt/tak/utils/UserManager.jar usermod -A -p atakATAK123456! atakadmin"
+
+#Make user client cert Admin on 8443 (https)
+docker exec takserver-"$(cat tak/version.txt)" \
+bash -c "cd /opt/tak/ && java -jar utils/UserManager.jar certmod -A certs/files/joshjohnson.pem"
+
+sudo cp tak/certs/files/* /mnt/dataPool0/dockerData/tak/tak-server/certs/
+sudo chown joshjohnson /mnt/dataPool0/dockerData/tak/tak-server/certs/*.p12
+Copy
+Import truststore-root.p12 into Computer Certs for Trusted CAs *Mark non-exportable
+Import user .p12 into User certs for Personal Certificats *Mark non-exportable
+
+docker container stop takserver-4.9-RELEASE-23 takserver-db-4.9-RELEASE-23
+docker container rm takserver-4.9-RELEASE-23 takserver-db-4.9-RELEASE-23
+
+
+
+
+
+docker exec -it <container name> /bin/bash
+docker container start $(docker container ls -aq)
+docker container stop $(docker container ps -aq)
+docker image prune --all
+

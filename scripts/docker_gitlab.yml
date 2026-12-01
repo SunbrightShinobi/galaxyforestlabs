@@ -1,0 +1,6 @@
+docker pull gitlab/gitlab-ce:16.0.8-ce.0*
+docker pull gitlab/gitlab-ce:16.1.6-ce.0*
+docker pull gitlab/gitlab-ce:16.2.9-ce.0*
+docker pull gitlab/gitlab-ce:16.3.7-ce.0*
+docker pull gitlab/gitlab-ce:16.7.7-ce.0*
+docker pull gitlab/gitlab-ce:16.10.1-ce.0

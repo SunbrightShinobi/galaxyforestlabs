@@ -1,0 +1,253 @@
+configure terminal
+hostname coresw
+ip name-server 208.67.222.222 208.67.220.220
+ip domain lookup source-interface Vlan10
+ip domain name galaxyforestlabs.xyz
+
+ip route 0.0.0.0 0.0.0.0 10.0.10.1 name galaxyforestlabs.pfsense.vlan10.route
+
+system mtu 9198
+ip ssh authentication-retries 2
+ip ssh version 2
+ip scp server enable
+
+no service pad
+service timestamps debug datetime msec
+service timestamps log datetime msec
+service password-encryption
+service compress-config
+service sequence-numbers
+logging buffered 4096 informational
+logging console warnings
+logging monitor warnings
+
+enable secret 0 redWOLF1980!@#$
+
+username root privilege 15 password 0 redWOLF1980!@#$
+
+aaa new-model
+aaa authentication login default local
+aaa authentication enable default enable
+aaa authorization exec default local 
+aaa authorization commands 15 default local 
+
+no ip source-route
+ip routing
+ip arp proxy disable
+
+errdisable recovery cause storm-control
+errdisable recovery interval 30
+port-channel load-balance src-dst-ip
+
+redundancy
+mode sso
+exit
+
+logging source-interface Vlan10
+logging host 10.0.10.27
+
+line con 0
+exec-timeout 5 0
+password 0 redWOLF1980!@#$
+stopbits 1
+exit
+line aux 0
+stopbits 1
+exit
+line vty 0 15
+exec-timeout 2 0
+privilege level 15
+password 0 redWOLF1980!@#$
+transport input ssh
+transport output ssh
+exit
+
+ntp peer 66.220.9.122 source vlan 10 prefer
+ntp peer 144.172.118.20 source vlan 10
+ntp peer 155.138.236.225 source vlan 10
+ntp peer 45.63.54.13 source vlan 10
+
+configure terminal
+interface g0/0
+vrf forwarding Mgmt-vrf
+no ip address
+shutdown
+negotiation auto
+exit
+interface vlan 1
+no shutdown
+exit
+interface range g1/0/1-48
+shutdown
+exit
+interface range g1/1/1-4
+shutdown
+exit
+interface range ten1/1/1-4
+shutdown
+exit
+exit
+
+configure terminal
+vlan 3
+name rutx11_wan2
+exit
+vlan 10
+name galaxyforestlabs
+exit
+interface vlan 3
+description WAN2 for RUTX11
+no ip address
+no ip directed-broadcast
+no ip unreachables
+no ip redirects
+ip proxy-arp
+no shutdown
+exit
+interface vlan 10
+description Galaxy Forest Labs
+ip address 10.0.10.250 255.255.255.0
+no ip directed-broadcast
+no ip unreachables
+no ip redirects
+ip proxy-arp
+no shutdown
+exit
+exit
+
+configure terminal
+interface port-channel 1
+description alc-edd-coresw01-02
+switchport mode trunk
+no shutdown
+exit
+interface ten1/1/3
+description nexus01, e1/48
+switchport mode trunk
+channel-group 1 mode active
+no shutdown
+exit
+interface ten1/1/4
+description nexus02, e1/48
+switchport mode trunk
+channel-group 1 mode active
+no shutdown
+exit
+exit
+copy run start 
+
+
+interface g1/0/1
+description gerudo, eth0
+switchport mode access
+switchport access vlan 10
+no shutdown
+exit
+interface g1/0/2
+description hebra, eth0
+switchport mode access
+switchport access vlan 10
+no shutdown
+exit
+interface g1/0/3
+description akkala, eth0
+switchport mode access
+switchport access vlan 10
+no shutdown
+exit
+interface g1/0/4
+description alicesynthesis30, eth0
+switchport mode access
+switchport access vlan 10
+no shutdown
+exit
+interface g1/0/5
+description skyloft, idrac
+switchport mode access
+switchport access vlan 10
+no shutdown
+exit
+
+interface g1/0/13
+description pi00, eth
+switchport mode access
+switchport access vlan 10
+no shutdown
+exit
+
+interface g1/0/21
+description swordprincess, eth0
+switchport mode access
+switchport access vlan 10
+no shutdown
+exit
+
+interface g1/0/23
+description bs-hq19-wap
+switchport mode access
+switchport access vlan 10
+no shutdown
+exit
+
+interface g1/0/24
+description printer, eth
+switchport mode access
+switchport access vlan 10
+no shutdown
+exit
+
+interface g1/0/37
+description pi01, eth
+switchport mode access
+switchport access vlan 10
+no shutdown
+exit
+
+interface g1/0/38
+description pi02,eth
+switchport mode access
+switchport access vlan 10
+no shutdown
+exit
+
+interface g1/0/39
+description pi03, eth
+switchport mode access
+switchport access vlan 10
+no shutdown
+exit
+
+interface g1/0/40
+description pi04, eth
+switchport mode access
+switchport access vlan 10
+no shutdown
+exit
+
+interface g1/0/45
+description pfsense, wan2
+switchport mode access
+switchport access vlan 3
+no shutdown
+exit
+
+interface g1/0/46
+description galaxyforestrutx11, lan1
+switchport mode trunk
+switchport trunk native vlan 10
+no shutdown
+exit
+
+interface g1/0/47
+description pfsense, lan1
+switchport mode access
+switchport access vlan 10
+no shutdown
+exit
+
+interface g1/0/48
+description wap, eth0
+switchport mode access
+switchport access vlan 10
+no shutdown
+exit

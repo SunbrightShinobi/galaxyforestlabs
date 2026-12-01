@@ -1,0 +1,224 @@
+#.  Deploy photon OS minimal ova
+#.  Startup photon os vm and open a console to vm
+#.  login with :kbd:`root` and :kbd:changeme`
+#.  Change password when prompted for root account
+#.  :samp:`systemctl start docker`
+#.  :samp:`systemctl enable docker`
+#.  :samp:`ifconfig` document the IP address assigned to *eth0*
+#.  :samp:`docker login docker.io`
+#.  Login to the official docker container repository with your credentials
+#.  :samp:`tdnf install kubernetes` then :kbd:`y` and verify "Complete!" is shown
+#.  :samp:`tdnf install iptables` then :kbd:`y` and verify "Complete!" is shown
+#.  :samp:`iptables -A INPUT -p tcp --dport 8080 -j ACCEPT`
+#.  :samp:`iptables -A INPUT -p tcp --dport 10250 -j ACCEPT`
+#.  Using the documented IP address from previous step, :samp:`echo "<ip address>    photon-master" >> /etc/hosts`
+#.  (All Nodes) Edit line in :file:`/etc/kubernetes/config` to match the below code block
+
+    .. code-block:: none
+
+        # Comma separated list of nodes in the etcd cluster
+        KUBE_MASTER="--master=http://photon-master:8080"
+
+        # logging to stderr routes it to the systemd journal
+        KUBE_LOGTOSTDERR="--logtostderr=true"
+
+        # journal message level, 0 is debug
+        KUBE_LOG_LEVEL="--v=0"
+
+        # Should this cluster be allowed to run privileged docker containers
+        KUBE_ALLOW_PRIV="--allow_privileged=false"
+
+#.  (On Master Node) Edit line(s) in :file:`/etc/kubernetes/apiserver` to match the below code block
+
+    .. code-block:: none
+
+        # The address on the local server to listen to.
+        KUBE_API_ADDRESS="--address=0.0.0.0"
+
+        # Comma separated list of nodes in the etcd cluster
+        KUBE_ETCD_SERVERS="--etcd_servers=http://127.0.0.1:4001"
+
+        # Address range to use for services
+        KUBE_SERVICE_ADDRESSES="--service-cluster-ip-range=10.254.0.0/16"
+
+        # Add your own
+        KUBE_API_ARGS=""
+
+#.  (On Master Node) Run the following code block
+
+    .. code-block:: bash
+
+         for SERVICES in etcd kube-apiserver kube-controller-manager kube-scheduler; do
+            systemctl restart $SERVICES
+            systemctl status $SERVICES
+        done
+
+#.  For each created json file, :samp:`kubectl create -f ./<photon-node-#>.json`
+#.  (On Master Node) If you have nodes create a json file each like the below and save as <photon-node-#>.json:
+
+    .. code-block:: json
+
+        {
+            "apiVersion": "v1",
+            "kind": "Node",
+            "metadata": {
+                "name": "<photon-node>",
+                "labels":{ "name": "<photon-node-label>"}
+            },
+            "spec": {
+                "externalID": "<photon-node>"
+            }
+        }
+
+#.  (On Nodes) Edit line(s) in :file:`/etc/kubernetes/kubelet` to match the below code block
+
+    .. code-block:: none
+
+        ###
+        # Kubernetes kubelet (node) config
+
+        # The address for the info server to serve on (set to 0.0.0.0 or "" for all interfaces)
+        KUBELET_ADDRESS="--address=0.0.0.0"
+
+        # You may leave this blank to use the actual hostname
+        KUBELET_HOSTNAME="--hostname_override=photon-node"
+
+        # location of the api-server
+        KUBELET_API_SERVER="--api_servers=http://photon-master:8080"
+
+        # Add your own
+        #KUBELET_ARGS=""
+
+#.  (On Nodes) Run the following code block
+
+    .. code-block:: bash
+
+        for SERVICES in kube-proxy kubelet docker; do 
+            systemctl restart $SERVICES
+            systemctl enable $SERVICES
+            systemctl status $SERVICES 
+        done
+
+#.  :samp:`kubectl get nodes` and verify all your nodes are listed and say ready
+
+#.  Setup Jira container
+
+#.  .. code-block:: bash
+
+        docker volume create --driver local \
+            --opt type=nfs4 \
+            --opt o=addr=10.1.10.5,rw \
+            --opt device=:/mnt/diskpool0/containerData/atlassian/jira \
+            jiraData
+
+        docker volume create --driver local \
+            --opt type=nfs4 \
+            --opt o=addr=10.1.10.5,rw \
+            --opt device=:/mnt/diskpool0/containerData/atlassian/bitbucket \
+            bitbucketData
+
+        docker volume create --driver local \
+            --opt type=nfs4 \
+            --opt o=addr=10.1.10.5,rw \
+            --opt device=:/mnt/diskpool0/containerData/atlassian/confluence \
+            confluenceData
+
+        docker volume create --driver local \
+            --opt type=nfs4 \
+            --opt o=addr=10.1.10.5,rw \
+            --opt device=:/mnt/diskpool0/containerData/atlassian/crowd \
+            crowdData
+
+        docker volume create --driver local \
+            --opt type=nfs4 \
+            --opt o=addr=10.1.10.5,rw \
+            --opt device=:/mnt/diskpool0/containerData/atlassian/servicedesk \
+            servicedeskData
+
+#.  .. code-block:: bash
+
+        docker volume create --driver local \
+            --opt type=nfs4 \
+            --opt o=addr=10.1.10.5,rw \
+            --opt device=:/mnt/diskpool0/containerData/artifactoryData \
+            artifactoryData
+
+#.  .. code-block:: bash
+
+        docker volume create --driver local \
+            --opt type=nfs4 \
+            --opt o=addr=10.1.10.5,rw \
+            --opt device=:/mnt/diskpool0/containerData/splunkData \
+            splunkData
+
+
+
+
+
+#.  .. code-block:: bash
+
+        docker run --name artifactory \
+            --detach \
+            --volume artifactoryData:/var/opt/jfrog/artifactory \
+            --publish 8081:8081 \
+            docker.bintray.io/jfrog/artifactory-oss:latest
+
+
+#.  On NFS Server create the following users and groups and give rw to directory of volume assigned to container
+
+    *   ansible:999
+    *   splunk:41812
+
+#.  .. code-block:: bash
+
+        docker run --name splunk \
+            --detach \
+            --volume splunkData:/opt/splunk/var \
+            --publish 514:514 \
+            --publish 8000:8000 \
+            --publish 8088:8088 \
+            --env "SPLUNK_USER=splunk" \
+            --env "SPLUNK_GROUP=splunk" \
+            --env 'SPLUNK_START_ARGS=--accept-license' \
+            --env 'SPLUNK_PASSWORD=PasswdPasswd1234!@#$' \
+            docker.io/splunk/splunk:latest
+
+# bitbucket has bug in data directory for permissions. stop bitbucket, run "sudo chown -R daemon:containers *" on nas in /mnt/containerData/bitbucketData, then start bitbucket
+
+#.  On NFS Server create the following users and groups and give rw to directory of volume assigned to container
+
+    *   daemon:1
+    *   containers:1001
+
+docker run --name crowd \
+    --detach \
+    --volume crowdData:/var/atlassian/application-data/crowd \
+    --publish 8095:8095 \
+    docker.io/dchevell/crowd:latest
+
+docker run --name jira \
+    --detach \
+    --volume jiraData:/var/atlassian/application-data/jira \
+    --publish 8083:8080 \
+    docker.io/dchevell/jira-software:latest
+
+docker run --name bitbucket \
+    --detach \
+    --volume bitbucketData:/var/atlassian/application-data/bitbucket \
+    --publish 7990:7990 \
+    --publish 7999:7999 \
+    docker.io/atlassian/bitbucket-server:latest
+
+docker run --name confluence \
+    --detach \
+    --volume confluenceData:/var/atlassian/application-data/confluence \
+    --publish 8090:8090 \
+    --publish 8091:8091 \
+    docker.io/atlassian/confluence-server:latest
+
+docker run --name servicedesk \
+    --detach \
+    --volume servicedeskData:/var/atlassian/application-data/jira \
+    --publish 8082:8080 \
+    docker.io/dchevell/jira-servicedesk:latest
+

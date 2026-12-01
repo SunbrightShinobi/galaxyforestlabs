@@ -1,0 +1,62 @@
+# Setup subscription for RHEL and attached to account support pool
+sudo subscription-manager register
+sudo subscription-manager list --available
+sudo subscription-manager attach --pool=<pool>
+sudo yum update
+sudo yum install nfs-utils
+sudo reboot
+
+# Add containers group to freenas nas and add add the following users to group
+artifactory uid=1080 #for artifactory
+daemon, bin #for atlassian/bitbucket-server, atlassian/confluence-server, dchevell/jira & dchevell/jira-servicedesk
+joshjohnson
+# Create new dataset containerData, UNIX, user=root,group=containers, permissions=user-full,group-full,other-read/execute
+# Create new nfs share for containerData = All Dirs, map all user = root, map all group = containers
+mkdir /mnt/containerData
+
+mkdir /mnt/diskpool0/containerData/atlassian
+mkdir /mnt/diskpool0/containerData/atlassian/crowd
+mkdir /mnt/diskpool0/containerData/atlassian/jira
+mkdir /mnt/diskpool0/containerData/atlassian/bitbucket
+mkdir /mnt/diskpool0/containerData/atlassian/confluence
+mkdir /mnt/diskpool0/containerData/atlassian/servicedesk
+
+mkdir /mnt/containerData/artifactoryData
+
+mkdir /mnt/containerData/splunkData
+
+
+sudo mount -t nfs 10.1.10.5:/mnt/diskpool0/containerData /mnt/containerData
+
+# podman replaces docker
+podman login docker.io
+podman pull docker.io/splunk/splunk:latest
+
+podman images
+podman image rm <image:tag>
+sudo podman container list --all
+
+
+# doesnt work = podman volume create --driver local --opt type=nfs --opt o=addr=10.1.10.5,rw --opt device=:/mnt/diskpool0/containerData/atlassian/jira jiraData
+podman volume create --driver local --opt source=10.1.10.5:/mnt/diskpool0/containerData/atlassian/jira --opt Dest=/mnt/diskpool0/containerData/atlassian/jira jiraData
+
+
+# Create JFrog Artifactory container with persistent storage
+sudo podman run --name artifactory --detach --volume /mnt/containerData/artifactoryData:/var/opt/jfrog/artifactory --publish 8081:8081 docker.bintray.io/jfrog/artifactory-oss:6.8.12
+
+# Create Splunk Server container with persistent storage
+sudo podman run --name splunk --detach --volume /mnt/containerData/splunkData:/opt/splunk/var --publish 514:514 --publish 8000:8000 --publish 8088:8088 -e 'SPLUNK_START_ARGS=--accept-license' -e 'SPLUNK_PASSWORD=PasswdPasswd1234!@#$' docker.io/splunk/splunk:latest
+
+# bitbucket has bug in data directory for permissions. stop bitbucket, run "sudo chown -R daemon:containers *" on nas in /mnt/containerData/bitbucketData, then start bitbucket
+
+# Create Atlassian containers in a pod
+sudo podman pod create --name atlassian --publish 8080:8080 --publish 7990:7990 --publish 7999:7999 --publish 8095:8095 --publish 8090:8090 --publish 8091:8091
+sudo podman pod start atlassian
+sudo podman run --pod atlassian --name crowd --detach --volume /mnt/containerData/atlassian/crowdData:/var/atlassian/application-data/crowd docker.io/dchevell/crowd:latest
+sudo podman run --pod atlassian --name jira --detach --volume jiraData:/var/atlassian/application-data/jira docker.io/dchevell/jira-software:latest
+sudo podman run --pod atlassian --name bitbucket --detach --volume /mnt/containerData/atlassian/bitbucketData:/var/atlassian/application-data/bitbucket docker.io/atlassian/bitbucket-server:latest
+sudo podman run --pod atlassian --name confluence --detach --volume /mnt/containerData/atlassian/confluenceData:/var/atlassian/application-data/confluence docker.io/atlassian/confluence-server:latest
+
+sudo podman run --pod atlassian --name servicedesk --detach --volume /mnt/containerData/atlassian/serviceDeskData:/var/atlassian/application-data/jira --publish 8082:8080 docker.io/dchevell/jira-servicedesk:latest
+
+# sudo podman pod rm -f <pod name> #to remove pod and all containers

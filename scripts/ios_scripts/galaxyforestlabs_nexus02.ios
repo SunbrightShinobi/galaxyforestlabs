@@ -1,0 +1,329 @@
+configure terminal
+hostname nexus02
+username admin password 0 redWOLF1980!@#$
+exit
+copy run start
+
+configure terminal
+cfs eth distribute
+system jumbomtu 9216
+exit
+
+configure terminal
+feature pim
+feature interface-vlan
+feature lacp
+feature dhcp
+feature lldp
+feature scp-server
+feature ntp
+feature vpc
+exit
+
+configure terminal
+ip route 0.0.0.0/0 10.0.10.1 name galaxyforestlabs.pfsense.vlan10.route
+exit
+
+configure terminal
+no ip domain-lookup
+service dhcp
+ip dhcp relay
+ip igmp snooping
+no ip source-route
+ssh key rsa 2048 force
+ssh server enable
+aaa authentication login default local
+ssh login-attempts 5
+errdisable recovery interval 30
+errdisable recovery cause storm-control
+exit
+
+configure terminal
+port-channel load-balance ethernet source-dest-ip symmetric
+no port-channel load-balance resilient
+exit
+
+configure terminal
+policy-map type network-qos jumbo
+class type network-qos class-default
+mtu 9216
+system qos
+service-policy type network-qos jumbo
+exit
+exit
+
+configure terminal
+vrf context management
+exit
+exit
+
+configure terminal
+default interface mgmt0
+interface mgmt0
+vrf member management
+description nexus01, mgmt0
+ip address 10.255.255.2/30
+no shutdown
+exit
+exit
+
+configure terminal
+interface e1/1-48
+shutdown
+exit
+exit
+copy run start
+
+configure terminal
+interface vlan 1
+no shutdown
+exit
+exit
+copy run start
+
+configure terminal
+vpc domain 1
+show vpc role
+exit
+exit
+copy run start
+
+configure terminal
+vpc domain 1
+peer-keepalive destination 10.255.255.1 source 10.255.255.2 vrf management
+show vpc peer-keepalive
+peer-gateway
+peer-switch
+delay restore 360
+auto-recovery
+exit
+exit
+copy run start
+
+configure terminal
+interface e1/45-46
+description vpc peer link to nexus01
+switchport mode trunk
+channel-group 100 mode active
+no shutdown
+interface port-channel 100
+description vpc peer link to nexus01
+switchport mode trunk
+vpc peer-link
+spanning-tree port type network
+no shutdown
+exit
+exit
+copy run start
+
+show vpc
+
+
+configure terminal
+vlan 10
+name galaxyforestlabs
+exit
+interface vlan 10
+description Galaxy Forest Labs
+ip address 10.0.10.252/24
+no ip directed-broadcast
+no ip unreachables
+no ip redirects
+no shutdown
+exit
+
+
+configure terminal
+interface port-channel 48
+description coresw01
+switchport mode trunk
+vpc 48
+no shutdown
+exit
+interface e1/48
+description coresw01, ten1/1/4
+no shutdown
+switchport mode trunk
+channel-group 48 mode active
+exit
+exit
+copy run start
+
+
+configure terminal
+vlan 2181
+name vmotion
+exit
+vlan 2182
+name vft
+exit
+vlan 2183
+name vsan
+exit
+vlan 2184
+name iscsi01
+exit
+vlan 2185
+name iscsi02
+exit
+vlan 2186
+name tanzu_cluster_service
+exit
+vlan 2187
+name tanzu_cluster_pod
+exit
+
+interface vlan 2181
+description vmware vmotion
+no ip address
+no ip directed-broadcast
+no ip unreachables
+no ip redirects
+no ip proxy-arp
+mtu 9216
+no shutdown
+exit
+interface vlan 2182
+description vmware fault tolerance
+no ip address
+no ip directed-broadcast
+no ip unreachables
+no ip redirects
+no ip proxy-arp
+no shutdown
+exit
+interface vlan 2183
+description vmware nfs|vsan
+no ip address
+no ip directed-broadcast
+no ip unreachables
+no ip redirects
+no ip proxy-arp
+mtu 9216
+no shutdown
+exit
+interface vlan 2184
+description iscsi01
+no ip address
+no ip directed-broadcast
+no ip unreachables
+no ip redirects
+no ip proxy-arp
+mtu 9216
+no shutdown
+exit
+interface vlan 2185
+description iscsi02
+no ip address
+no ip directed-broadcast
+no ip unreachables
+no ip redirects
+no ip proxy-arp
+mtu 9216
+no shutdown
+exit
+interface vlan 2186
+description tanzu cluster service
+no ip address
+no ip directed-broadcast
+no ip unreachables
+no ip redirects
+no ip proxy-arp
+mtu 9216
+no shutdown
+exit
+interface vlan 2187
+description tanzu cluster pod
+no ip address
+no ip directed-broadcast
+no ip unreachables
+no ip redirects
+no ip proxy-arp
+mtu 9216
+no shutdown
+exit
+exit
+
+configure terminal
+logging server 10.0.10.27 use-vrf default
+no logging console
+no logging monitor
+logging logfile messages 6 size 16384
+logging source-interface vlan10
+logging timestamp milliseconds
+exit
+copy run start
+
+
+configure terminal
+
+interface e1/1
+description gerudo, sfp02
+no shutdown
+switchport mode trunk
+switchport trunk native vlan 10
+exit
+
+interface e1/2
+description hebra, sfp02
+no shutdown
+switchport mode trunk
+switchport trunk native vlan 10
+exit
+
+interface e1/3
+description akkala, sfp02
+no shutdown
+switchport mode trunk
+switchport trunk native vlan 10
+exit
+
+interface e1/4
+description alicesynthesis30, 10g-eth2
+no shutdown
+switchport mode trunk
+switchport trunk native vlan 10
+exit
+
+interface port-channel 5
+description skyloft
+switchport mode trunk
+switchport trunk native vlan 10
+vpc 5
+no shutdown
+exit
+interface e1/5
+description skyloft, 10g-eth2
+no shutdown
+switchport mode trunk
+switchport trunk native vlan 10
+channel-group 5 mode active
+exit
+
+interface e1/17
+description underworld, eth2 (top)
+no shutdown
+switchport mode access
+switchport access vlan 10
+exit
+exit
+copy run start
+
+
+
+configure terminal
+no clock timezone
+ntp peer 66.220.9.122 prefer use-vrf default
+ntp peer 144.172.118.20 use-vrf default
+ntp peer 155.138.236.225 use-vrf default
+ntp peer 45.63.54.13 use-vrf default
+ntp source-interface vlan10
+ntp master
+exit
+copy run start
+
+reload
+
+show ntp peer-status
+show ntp status
+show clock
