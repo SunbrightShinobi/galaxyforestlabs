@@ -1,6 +1,6 @@
 // Galaxy Forest Labs - site interactions
 // Set this to the inbox that should receive contact-form messages.
-const CONTACT_EMAIL = "info@galaxyforestlabs.xyz";
+const CONTACT_EMAIL = "josh.johnson@galaxyforestlabs.xyz";
 
 document.documentElement.classList.add("js");
 
