@@ -1,98 +1,212 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Galaxy Forest Labs</title>
-    <link rel="stylesheet" href="styles.css">
-    <meta name="description" content="Galaxy Forest Labs - Innovating for a sustainable future">
-    <meta name="keywords" content="sustainability, environmental solutions, Galaxy Forest Labs">
-    <meta name="author" content="Galaxy Forest Labs">
-    <meta property="og:title" content="Galaxy Forest Labs">
-    <meta property="og:description" content="Innovating for a sustainable future">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://www.galaxyforestlabs.xyz">
-    <meta property="og:image" content="GalaxyForestLabsLogo.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Galaxy Forest Labs | Mission-Critical Systems Engineering</title>
+  <meta name="description" content="Galaxy Forest Labs delivers systems architecture, secure infrastructure, automation, and UAS integration for aerospace, defense, and advanced technology programs.">
+  <meta name="author" content="Galaxy Forest Labs">
+  <meta name="theme-color" content="#05080b">
+  <link rel="canonical" href="https://www.galaxyforestlabs.xyz/">
+
+  <meta property="og:title" content="Galaxy Forest Labs | Mission-Critical Systems Engineering">
+  <meta property="og:description" content="Secure, resilient systems engineering for aerospace, defense, and advanced technology.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.galaxyforestlabs.xyz/">
+  <meta property="og:image" content="https://www.galaxyforestlabs.xyz/assets/og-image.png">
+  <meta name="twitter:card" content="summary">
+
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ProfessionalService",
+    "name": "Galaxy Forest Labs",
+    "url": "https://www.galaxyforestlabs.xyz/",
+    "logo": "https://www.galaxyforestlabs.xyz/assets/og-image.png",
+    "description": "Mission-critical systems engineering for aerospace, defense, and advanced technology."
+  }
+  </script>
 </head>
 <body>
-    <header>
-        <nav>
-            <div class="logo"><img src="GalaxyForestLabsLogo.png" alt="Galaxy Forest Labs Logo"></div>
-            <ul class="nav-links">
-                <li><a href="#hero">Home</a></li>
-                <li><a href="#about">About Us</a></li>
-                <li><a href="#services">Services</a></li>
-                <li><a href="#contact">Contact Us</a></li>
-            </ul>
-        </nav>
-    </header>
-    <section id="hero" class="hero">
-        <div class="hero-content">
-            <h1>Welcome to Galaxy Forest Labs</h1>
-            <p>Innovating for a sustainable future</p>
-            <a href="#contact" class="btn">Get in Touch</a>
-        </div>
-    </section>
-    <section id="about" class="about">
-        <div class="container">
-            <h2>About Us</h2>
-            <p>Mission-critical systems engineering for aerospace, defense, and advanced technology.
+  <a class="skip-link" href="#main">Skip to content</a>
+  <canvas id="starfield" aria-hidden="true"></canvas>
 
-            Galaxy Forest Labs provides end-to-end systems architecture, secure infrastructure design, and automation-driven engineering services for organizations operating in high-consequence environments. Led by a former TS/SCI-cleared systems engineer with over 15 years supporting UAS, avionics, and defense programs, we specialize in building resilient, compliant, and scalable solutions where failure is not an option.
-            
-            We deliver practical, execution-focused engineering across the full system lifecycle—from concept and architecture through integration, deployment, and sustainment. Our expertise spans secure network and data center architecture, mission systems engineering, payload and communications integration, automation, and configuration management.
+  <header class="site-header" id="top">
+    <nav class="nav container" aria-label="Main">
+      <a href="#top" class="brand">
+        <img src="assets/logo-light.png" alt="" width="40" height="40">
+        <span>Galaxy Forest Labs</span>
+      </a>
+      <button class="nav-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="#about">About</a></li>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#approach">Approach</a></li>
+        <li><a href="#contact" class="btn btn-sm">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
 
-            With deep experience supporting programs such as Northrop MQ-4C Triton, UCAS-D, and classified strategic systems, we bridge the gap between operational requirements and real-world implementation. The result: systems that are secure, maintainable, and ready for operational reality—not just paper compliance.</p>
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Aerospace &middot; Defense &middot; Advanced Technology</p>
+          <h1>Mission-critical systems engineering, <span class="gradient-text">built for operational reality.</span></h1>
+          <p class="lead">Systems architecture, secure infrastructure, and automation-driven engineering for organizations operating where failure is not an option.</p>
+          <div class="hero-actions">
+            <a href="#contact" class="btn">Start a conversation</a>
+            <a href="#services" class="btn btn-ghost">Explore services</a>
+          </div>
+          <ul class="hero-stats" aria-label="Highlights">
+            <li><strong>15+</strong><span>years in UAS, avionics &amp; defense</span></li>
+            <li><strong>TS/SCI</strong><span>formerly cleared engineering lead</span></li>
+            <li><strong>Part 107</strong><span>FAA-certified drone pilot</span></li>
+          </ul>
         </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="orbit orbit-1"></div>
+          <div class="orbit orbit-2"></div>
+          <img src="assets/logo-light.png" alt="" width="512" height="512">
+        </div>
+      </div>
     </section>
-    <section id="services" class="services">
-        <div class="container">
-            <h2>Our Services</h2>
-            <div class="service-grid">
-                <div class="service-card">
-                    <h3>Consulting</h3>
-                    <p>We provide expert UAS and Information Technology consulting services to help your business adopt sustainable practices. We can support your UAS integration system. We also can design and build your datacenter including operating systems and software. We also support cybersecurity configuration and compliance including IATT approval and required documentation.</p>
-                </div>
-                <div class="service-card">
-                    <h3>Research</h3>
-                    <p>Our research team is at the forefront of UAS systems for integration and certification.</p>
-                </div>
-                <div class="service-card">
-                    <h3>Development</h3>
-                    <p>We support development of Microsoft Windows and Server, VMware, Linux, PowerShell, Bash and Shell scripting, and Python tasking.</p>
-                </div>
-                <div class="service-card">
-                    <h3>Material Selection</h3>
-                    <p>You provide requirements and we select the material and set it up. This includes servers, workstations, network equipment, and storage.</p>
-                </div>
 
-                <div class="service-card">
-                    <h3>Documentation</h3>
-                    <p>We can provide code-driven build and maintenance documentation for your systems in several formats.</p>
-                </div>                
-                <div class="service-card">
-                    <h3>Drone Services</h3>
-                    <p>We can provide drone photography, mapping, and inspection services via our FAA Part 107 certified pilot.
-                 </p>
-                </div>                
-            </div>
-        </div>
+    <!-- Programs strip -->
+    <section class="programs" aria-label="Program experience">
+      <div class="container programs-inner">
+        <span class="programs-label">Program experience</span>
+        <ul>
+          <li>MQ-4C Triton</li>
+          <li>UCAS-D</li>
+          <li>Classified strategic systems</li>
+        </ul>
+      </div>
     </section>
-    <section id="contact" class="contact">
-        <div class="container">
-            <h2>Contact Us</h2>
-            <form>
-                <input type="text" placeholder="Name" required>
-                <input type="email" placeholder="Email" required>
-                <textarea placeholder="Message" required></textarea>
-                <button type="submit" class="btn">Send Message</button>
-            </form>
+
+    <!-- About -->
+    <section id="about" class="section">
+      <div class="container about-grid">
+        <div class="reveal">
+          <p class="eyebrow">About us</p>
+          <h2>Bridging operational requirements and real-world implementation.</h2>
         </div>
+        <div class="about-body reveal">
+          <p>Galaxy Forest Labs provides end-to-end systems architecture, secure infrastructure design, and automation-driven engineering for high-consequence environments. We're led by a former TS/SCI-cleared systems engineer with more than 15 years supporting UAS, avionics, and defense programs.</p>
+          <p>We deliver practical, execution-focused engineering across the full system lifecycle, from concept and architecture through integration, deployment, and sustainment. Our expertise spans secure network and data center architecture, mission systems engineering, payload and communications integration, automation, and configuration management.</p>
+          <p class="callout">The result: systems that are secure, maintainable, and ready for operational reality, not just paper compliance.</p>
+        </div>
+      </div>
     </section>
-    <footer class="footer">
-        <div class="container">
-            <p>&copy; 2026 Galaxy Forest Labs. All rights reserved.</p>
+
+    <!-- Services -->
+    <section id="services" class="section section-alt">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">Services</p>
+          <h2>What we do</h2>
+          <p>From the data center to the airframe, we cover the engineering that keeps critical systems running.</p>
         </div>
-    </footer>
+        <div class="service-grid">
+          <article class="card reveal">
+            <div class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6v6c0 5 3.8 9.3 9 10 5.2-.7 9-5 9-10V6l-9-4Z"/><path d="m9 12 2 2 4-4"/></svg></div>
+            <h3>Consulting</h3>
+            <p>Expert UAS and IT consulting: UAS system integration, data center design and build-out including operating systems and software, and cybersecurity configuration and compliance, including IATT approval and required documentation.</p>
+          </article>
+          <article class="card reveal">
+            <div class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M11 8v6M8 11h6"/></svg></div>
+            <h3>Research</h3>
+            <p>Applied research in UAS systems integration and certification, turning emerging requirements into proven, certifiable designs.</p>
+          </article>
+          <article class="card reveal">
+            <div class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 9-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12"/></svg></div>
+            <h3>Development &amp; Automation</h3>
+            <p>Windows and Windows Server, VMware, and Linux engineering, with automation in PowerShell, Bash and shell scripting, and Python.</p>
+          </article>
+          <article class="card reveal">
+            <div class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/><path d="M7 7h.01M7 17h.01"/></svg></div>
+            <h3>Hardware Selection</h3>
+            <p>You bring the requirements; we select, procure, and stand up the hardware: servers, workstations, network equipment, and storage.</p>
+          </article>
+          <article class="card reveal">
+            <div class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6Z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></div>
+            <h3>Documentation</h3>
+            <p>Code-driven build and maintenance documentation for your systems, delivered in the formats your program needs.</p>
+          </article>
+          <article class="card reveal">
+            <div class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="5" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M7 7l2 2M17 7l-2 2M7 17l2-2M17 17l-2-2"/></svg></div>
+            <h3>Drone Services</h3>
+            <p>Aerial photography, mapping, and inspection flown by our FAA Part 107 certified pilot.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Approach -->
+    <section id="approach" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">Approach</p>
+          <h2>Full lifecycle, one accountable team</h2>
+        </div>
+        <ol class="timeline">
+          <li class="reveal"><span class="step">01</span><h3>Concept</h3><p>Capture operational requirements and constraints up front.</p></li>
+          <li class="reveal"><span class="step">02</span><h3>Architecture</h3><p>Design secure, resilient, and compliant systems.</p></li>
+          <li class="reveal"><span class="step">03</span><h3>Integration</h3><p>Bring payloads, comms, networks, and software together.</p></li>
+          <li class="reveal"><span class="step">04</span><h3>Deployment</h3><p>Automated, repeatable, and documented rollouts.</p></li>
+          <li class="reveal"><span class="step">05</span><h3>Sustainment</h3><p>Configuration management that keeps systems ready.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact" class="section section-alt">
+      <div class="container contact-grid">
+        <div class="reveal">
+          <p class="eyebrow">Contact</p>
+          <h2>Let's talk about your mission.</h2>
+          <p>Tell us about your program, system, or project. We'll follow up to discuss how we can help.</p>
+        </div>
+        <form class="contact-form reveal" id="contact-form" novalidate>
+          <div class="field">
+            <label for="name">Name</label>
+            <input id="name" name="name" type="text" autocomplete="name" required>
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" autocomplete="email" required>
+          </div>
+          <div class="field">
+            <label for="message">How can we help?</label>
+            <textarea id="message" name="message" rows="5" required></textarea>
+          </div>
+          <button type="submit" class="btn btn-block">Send message</button>
+          <p class="form-status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a href="#top" class="brand">
+        <img src="assets/logo-light.png" alt="" width="32" height="32">
+        <span>Galaxy Forest Labs</span>
+      </a>
+      <p>&copy; <span id="year">2026</span> Galaxy Forest Labs. All rights reserved.</p>
+    </div>
+  </footer>
 </body>
 </html>

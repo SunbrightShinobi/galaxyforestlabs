@@ -1,1 +1,9 @@
-/* /index.html 200
+# Keep internal files off the public site
+/scripts/*  /  302
+/scripts    /  302
+/.kilo/*    /  302
+/CLAUDE.md  /  302
+/README.md  /  302
+
+# Single-page fallback
+/*  /index.html  200
